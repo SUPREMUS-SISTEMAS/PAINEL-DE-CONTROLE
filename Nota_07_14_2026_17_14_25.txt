@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Supremus Motors — Painel de Controle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy-deep: #060911;
+    --navy-card: #121d34;
+    --navy-card-hover: #17233f;
+    --gold: #c9a44c;
+    --gold-bright: #e8c876;
+    --ash: #8891a8;
+    --text: #eef0f6;
+    --border: rgba(201,164,76,0.16);
+    --border-strong: rgba(201,164,76,0.4);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+    background: var(--navy-deep);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header { padding: 56px 24px 28px; text-align: center; }
+  .brand {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: 2.6rem;
+    letter-spacing: 6px;
+    color: var(--gold);
+    margin: 0;
+    text-transform: uppercase;
+  }
+  .brand .thin { font-weight: 500; color: var(--text); }
+  .tagline {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--ash);
+    font-size: 0.78rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 10px;
+  }
+  .sync-badge {
+    display: inline-block;
+    margin-top: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--ash);
+  }
+  .sync-badge.ok { color: var(--gold-bright); border-color: var(--border-strong); }
+  .horizon {
+    height: 1px; max-width: 320px; margin: 24px auto 0;
+    background: linear-gradient(90deg, transparent, var(--gold) 50%, transparent);
+    opacity: 0.6;
+  }
+  main { max-width: 1080px; margin: 0 auto; padding: 44px 20px 90px; }
+  .section-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 22px; flex-wrap: wrap; gap: 8px;
+  }
+  .section-title {
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: var(--ash);
+    text-transform: uppercase; letter-spacing: 2px;
+  }
+  .section-count { font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; color: var(--gold); letter-spacing: 1px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+  .card {
+    position: relative;
+    background: var(--navy-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 20px 20px;
+    display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.28);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    opacity: 0;
+    animation: rise 0.5s ease forwards;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong);
+    background: var(--navy-card-hover);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35), 0 0 0 1px rgba(201,164,76,0.08);
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .card:nth-child(1){animation-delay:.02s} .card:nth-child(2){animation-delay:.08s}
+  .card:nth-child(3){animation-delay:.14s} .card:nth-child(4){animation-delay:.2s}
+  .card:nth-child(5){animation-delay:.26s} .card:nth-child(6){animation-delay:.32s}
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .plate {
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 1px;
+    color: var(--gold); border: 1px solid var(--border-strong); border-radius: 4px; padding: 3px 7px;
+  }
+  .card-actions { display: flex; gap: 4px; }
+  .icon-btn {
+    width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+    border-radius: 6px; color: var(--ash); background: transparent; border: none; cursor: pointer;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.06); color: var(--gold); }
+  .card h3 { margin: 0; font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 1.2rem; letter-spacing: 0.3px; color: var(--text); }
+  .card p { margin: 0; color: var(--ash); font-size: 0.85rem; line-height: 1.45; min-height: 20px; }
+  .open-btn {
+    margin-top: auto; background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    color: #171008; border: none; padding: 11px 16px; border-radius: 7px;
+    font-family: 'IBM Plex Sans', sans-serif; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+  }
+  .open-btn:hover { filter: brightness(1.06); }
+  .open-btn.secondary { background: transparent; border: 1px solid var(--border-strong); color: var(--gold); }
+  .add-card {
+    align-items: center; justify-content: center; text-align: center;
+    border: 1.5px dashed var(--border); background: transparent; cursor: pointer;
+    color: var(--ash); min-height: 168px;
+  }
+  .add-card:hover { border-color: var(--gold); color: var(--gold); }
+  .add-card .plus { font-size: 1.8rem; font-family: 'Oswald', sans-serif; }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(4,6,14,0.72);
+    display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    backdrop-filter: blur(2px);
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal { background: var(--navy-card); border: 1px solid var(--border-strong); border-radius: 12px; padding: 26px; width: 100%; max-width: 400px; }
+  .modal h2 { margin: 0 0 20px; font-family: 'Oswald', sans-serif; font-weight: 500; color: var(--gold); font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px; }
+  .field { margin-bottom: 15px; }
+  .field label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--ash); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 7px; }
+  .field input {
+    width: 100%; background: var(--navy-deep); border: 1px solid var(--border);
+    border-radius: 7px; padding: 10px 12px; color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 0.92rem;
+  }
+  .field input:focus-visible, .icon-btn:focus-visible, .open-btn:focus-visible, button:focus-visible {
+    outline: 2px solid var(--gold-bright); outline-offset: 2px;
+  }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+  .btn-cancel { background: transparent; border: 1px solid var(--border); color: var(--ash); padding: 10px 16px; border-radius: 7px; cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; }
+  .btn-save { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); border: none; color: #171008; padding: 10px 18px; border-radius: 7px; cursor: pointer; font-weight: 600; font-family: 'IBM Plex Sans', sans-serif; }
+  footer { text-align: center; padding: 30px; color: var(--ash); font-size: 0.75rem; font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.5px; }
+  @media (max-width: 480px) {
+    .brand { font-size: 1.9rem; letter-spacing: 3px; }
+    header { padding: 40px 20px 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card { animation: none; opacity: 1; }
+    .card, .open-btn, .icon-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1 class="brand">SUPREMUS <span class="thin">MOTORS</span></h1>
+    <div class="tagline">Multimarcas — Painel de Controle</div>
+    <div class="sync-badge" id="syncBadge">● verificando conexão…</div>
+    <div class="horizon"></div>
+  </header>
+  <main>
+    <div class="section-head">
+      <div class="section-title">Seus sistemas</div>
+      <div class="section-count" id="count"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+  <footer>Portal privado — Supremus Motors</footer>
+
+  <div class="modal-overlay hidden" id="modalOverlay">
+    <div class="modal">
+      <h2 id="modalTitle">Adicionar sistema</h2>
+      <div class="field">
+        <label for="fieldName">Nome do sistema</label>
+        <input type="text" id="fieldName" placeholder="Ex: CRM Supremus" />
+      </div>
+      <div class="field">
+        <label for="fieldDesc">Descrição (opcional)</label>
+        <input type="text" id="fieldDesc" placeholder="Ex: Estoque, clientes e vendas" />
+      </div>
+      <div class="field">
+        <label for="fieldLink">Link do sistema</label>
+        <input type="text" id="fieldLink" placeholder="https://..." />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" type="button" id="btnCancel">Cancelar</button>
+        <button class="btn-save" type="button" id="btnSave">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
+<script>
+  // ====== CONFIGURAÇÃO DO FIREBASE (sincronização entre aparelhos) ======
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyBP6cb7X6CyIHF38L5kKM7xbAoMKfTcy5I",
+  authDomain: "supremus-sistemas-b9382.firebaseapp.com",
+  databaseURL: "https://supremus-sistemas-b9382-default-rtdb.firebaseio.com",
+  projectId: "supremus-sistemas-b9382",
+  storageBucket: "supremus-sistemas-b9382.firebasestorage.app",
+  messagingSenderId: "806777967848",
+  appId: "1:806777967848:web:cf4ab2b48a74db8faf255d"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+  };
+  // ========================================================================
+
+  let systems = [];
+  let editingId = null;
+  let useCloud = false;
+  let cloudRef = null;
+  const LOCAL_KEY = 'supremus_systems_v1';
+
+  const defaultSystems = [
+    { id: 's1', name: 'CRM / DMS Supremus', desc: 'Estoque, clientes, leads e pedidos de venda', link: '' },
+    { id: 's2', name: 'Sistema Financeiro Supremus', desc: 'DRE, fluxo de caixa e rentabilidade', link: '' },
+  ];
+
+  function setSyncBadge(status) {
+    const el = document.getElementById('syncBadge');
+    const map = {
+      cloud: ['● sincronizado entre aparelhos', 'ok'],
+      local: ['● salvo apenas neste navegador', ''],
+      error: ['● sem conexão com a nuvem — usando este navegador', ''],
+      checking: ['● verificando conexão…', ''],
+    };
+    const [label, cls] = map[status] || map.local;
+    el.textContent = label;
+    el.className = 'sync-badge ' + cls;
+  }
+
+  function initData() {
+    setSyncBadge('checking');
+    const configured = firebaseConfig.apiKey && firebaseConfig.apiKey !== 'COLE_AQUI';
+    if (configured && window.firebase) {
+      try {
+        firebase.initializeApp(firebaseConfig);
+        cloudRef = firebase.database().ref('supremus_systems');
+        useCloud = true;
+        cloudRef.on('value', snap => {
+          const val = snap.val();
+          if (!val) {
+            const seed = {};
+            defaultSystems.forEach(s => seed[s.id] = s);
+            cloudRef.set(seed);
+            return;
+          }
+          systems = Object.values(val);
+          setSyncBadge('cloud');
+          render();
+        }, err => {
+          console.error('Erro de conexão com o Firebase', err);
+          fallbackLocal('error');
+        });
+        return;
+      } catch (e) {
+        console.error('Erro ao iniciar Firebase', e);
+      }
+    }
+    fallbackLocal('local');
+  }
+
+  function fallbackLocal(status) {
+    useCloud = false;
+    setSyncBadge(status || 'local');
+    let raw = null;
+    try { raw = localStorage.getItem(LOCAL_KEY); } catch (e) {}
+    systems = raw ? JSON.parse(raw) : defaultSystems.slice();
+    if (!raw) persistLocal();
+    render();
+  }
+
+  function persistLocal() {
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(systems)); } catch (e) {}
+  }
+
+  function persist() {
+    if (useCloud) {
+      const obj = {};
+      systems.forEach(s => obj[s.id] = s);
+      cloudRef.set(obj);
+    } else {
+      persistLocal();
+      render();
+    }
+  }
+
+  function plateTag(name, index) {
+    const letters = (name.match(/[a-zA-ZÀ-ÿ]/g) || []).slice(0, 3).join('').toUpperCase() || 'SYS';
+    return ${letters}·${String(index + 1).padStart(2, '0')};
+  }
+
+  const editIcon = <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>;
+  const trashIcon = <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>;
+
+  function render() {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    document.getElementById('count').textContent = systems.filter(s => s.link).length + ' conectado(s)';
+
+    systems.forEach((sys, i) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="plate">${plateTag(sys.name, i)}</span>
+          <div class="card-actions">
+            <button class="icon-btn" data-action="edit" data-id="${sys.id}" title="Editar" aria-label="Editar sistema">${editIcon}</button>
+            <button class="icon-btn" data-action="remove" data-id="${sys.id}" title="Remover" aria-label="Remover sistema">${trashIcon}</button>
+          </div>
+        </div>
+        <h3></h3>
+        <p></p>
+        <button class="open-btn ${sys.link ? '' : 'secondary'}" data-action="${sys.link ? 'open' : 'edit'}" data-id="${sys.id}" data-link="${sys.link ? encodeURIComponent(sys.link) : ''}">
+          ${sys.link ? 'Abrir sistema →' : 'Adicionar link'}
+        </button>
+      `;
+      card.querySelector('h3').textContent = sys.name;
+      card.querySelector('p').textContent = sys.desc || '';
+      grid.appendChild(card);
+    });
+
+    const addCard = document.createElement('div');
+    addCard.className = 'card add-card';
+    addCard.dataset.action = 'add';
+    addCard.setAttribute('role', 'button');
+    addCard.setAttribute('tabindex', '0');
+    addCard.innerHTML = <div class="plus">+</div><div>Adicionar sistema</div>;
+    grid.appendChild(addCard);
+  }
+
+  document.getElementById('grid').addEventListener('click', (e) => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const { action, id, link } = el.dataset;
+    if (action === 'edit') openEdit(id);
+    else if (action === 'remove') removeSystem(id);
+    else if (action === 'open') window.open(decodeURIComponent(link), '_blank', 'noopener');
+    else if (action === 'add') openEdit(null);
+  });
+  document.getElementById('grid').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.dataset.action === 'add') openEdit(null);
+  });
+
+  function openEdit(id) {
+    editingId = id;
+    const sys = id ? systems.find(s => s.id === id) : null;
+    document.getElementById('modalTitle').textContent = sys ? 'Editar sistema' : 'Adicionar sistema';
+    document.getElementById('fieldName').value = sys ? sys.name : '';
+    document.getElementById('fieldDesc').value = sys ? sys.desc : '';
+    document.getElementById('fieldLink').value = sys ? sys.link : '';
+    document.getElementById('modalOverlay').classList.remove('hidden');
+    document.getElementById('fieldName').focus();
+  }
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.add('hidden');
+    editingId = null;
+  }
+  function saveSystem() {
+    const name = document.getElementById('fieldName').value.trim();
+    const desc = document.getElementById('fieldDesc').value.trim();
+    let link = document.getElementById('fieldLink').value.trim();
+    if (!name) { alert('Digite o nome do sistema.'); return; }
+    if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+    if (editingId) {
+      const idx = systems.findIndex(s => s.id === editingId);
+      if (idx > -1) systems[idx] = { ...systems[idx], name, desc, link };
+    } else {
+      systems.push({ id: 's' + Date.now(), name, desc, link });
+    }
+    closeModal();
+    persist();
+  }
+  function removeSystem(id) {
+    if (!confirm('Remover este sistema da lista?')) return;
+    systems = systems.filter(s => s.id !== id);
+    persist();
+  }
+
+  document.getElementById('btnCancel').addEventListener('click', closeModal);
+  document.getElementById('btnSave').addEventListener('click', saveSystem);
+  document.getElementById('modalOverlay').addEventListener('click', (e) => {
+    if (e.target.id === 'modalOverlay') closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  initData();
+</script>
+</body>
+</html>
